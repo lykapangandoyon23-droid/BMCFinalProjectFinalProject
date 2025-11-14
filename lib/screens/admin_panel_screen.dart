@@ -27,9 +27,11 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
     super.dispose();
   }
 
+  // Upload new product to Firestore
   Future<void> _uploadProduct() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _isLoading = true);
+
     try {
       await _firestore.collection('products').add({
         'name': _nameController.text.trim(),
@@ -113,13 +115,18 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   // Image URL
                   TextFormField(
                     controller: _imageUrlController,
-                    decoration: const InputDecoration(labelText: 'Image URL'),
+                    decoration: const InputDecoration(
+                      labelText: 'Image URL',
+                      border: OutlineInputBorder(),
+                    ),
                     keyboardType: TextInputType.url,
                     validator: (value) {
-                      if (value == null || value.isEmpty)
+                      if (value == null || value.isEmpty) {
                         return 'Please enter an image URL';
-                      if (!value.startsWith('http'))
+                      }
+                      if (!value.startsWith('http')) {
                         return 'Please enter a valid URL (http:// or https://)';
+                      }
                       return null;
                     },
                   ),
@@ -130,6 +137,7 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                     controller: _nameController,
                     decoration: const InputDecoration(
                       labelText: 'Product Name',
+                      border: OutlineInputBorder(),
                     ),
                     validator: (value) => value == null || value.isEmpty
                         ? 'Please enter a name'
@@ -140,7 +148,10 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   // Description
                   TextFormField(
                     controller: _descriptionController,
-                    decoration: const InputDecoration(labelText: 'Description'),
+                    decoration: const InputDecoration(
+                      labelText: 'Description',
+                      border: OutlineInputBorder(),
+                    ),
                     maxLines: 3,
                     validator: (value) => value == null || value.isEmpty
                         ? 'Please enter a description'
@@ -151,13 +162,18 @@ class _AdminPanelScreenState extends State<AdminPanelScreen> {
                   // Price
                   TextFormField(
                     controller: _priceController,
-                    decoration: const InputDecoration(labelText: 'Price'),
+                    decoration: const InputDecoration(
+                      labelText: 'Price',
+                      border: OutlineInputBorder(),
+                    ),
                     keyboardType: TextInputType.number,
                     validator: (value) {
-                      if (value == null || value.isEmpty)
+                      if (value == null || value.isEmpty) {
                         return 'Please enter a price';
-                      if (double.tryParse(value) == null)
+                      }
+                      if (double.tryParse(value) == null) {
                         return 'Please enter a valid number';
+                      }
                       return null;
                     },
                   ),

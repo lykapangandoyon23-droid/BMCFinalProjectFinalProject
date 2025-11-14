@@ -1,5 +1,3 @@
-// lib/providers/cart_provider.dart
-
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -19,12 +17,10 @@ class CartItem {
     this.quantity = 1,
   });
 
-  // Convert CartItem to a Map for Firestore
   Map<String, dynamic> toJson() {
     return {'id': id, 'name': name, 'price': price, 'quantity': quantity};
   }
 
-  // Create CartItem from Firestore Map
   factory CartItem.fromJson(Map<String, dynamic> json) {
     return CartItem(
       id: json['id'],
@@ -43,25 +39,41 @@ class CartProvider with ChangeNotifier {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   StreamSubscription<User?>? _authSubscription;
 
-  bool _isReady = false; // <-- NEW: signals when cart is loaded
+  bool _isReady = false;
   bool get isReady => _isReady;
 
   List<CartItem> get items => List.unmodifiable(_items);
 
+  // ------------------ GETTERS ------------------
   int get itemCount => _items.fold(0, (sum, item) => sum + item.quantity);
 
-  double get totalPrice =>
+  // Subtotal (before VAT)
+  double get subtotal =>
       _items.fold(0.0, (sum, item) => sum + (item.price * item.quantity));
+
+  // VAT (12% of subtotal)
+  double get vat => subtotal * 0.12;
+
+  // Total Price (subtotal + VAT)
+  double get totalPriceWithVat => subtotal + vat;
 
   // ------------------ Constructor ------------------
   CartProvider() {
+    debugPrint('CartProvider created.');
+  }
+
+  // ------------------ Initialize Auth Listener ------------------
+  void initializeAuthListener() {
+    debugPrint('CartProvider auth listener initialized.');
     _authSubscription = _auth.authStateChanges().listen((User? user) async {
       if (user == null) {
+        debugPrint('User logged out, clearing cart.');
         _userId = null;
         _items = [];
         _isReady = true;
         notifyListeners();
       } else {
+        debugPrint('User logged in: ${user.uid}. Fetching cart...');
         _userId = user.uid;
         await _fetchCart();
         _isReady = true;
@@ -71,12 +83,14 @@ class CartProvider with ChangeNotifier {
   }
 
   // ------------------ CRUD ------------------
-  void addItem(String id, String name, double price) {
+  void addItem(String id, String name, double price, int quantity) {
     final index = _items.indexWhere((item) => item.id == id);
     if (index != -1) {
-      _items[index].quantity++;
+      _items[index].quantity += quantity;
     } else {
-      _items.add(CartItem(id: id, name: name, price: price));
+      _items.add(
+        CartItem(id: id, name: name, price: price, quantity: quantity),
+      );
     }
     _saveCart();
     notifyListeners();
@@ -106,7 +120,6 @@ class CartProvider with ChangeNotifier {
   // ------------------ Firestore Sync ------------------
   Future<void> _fetchCart() async {
     if (_userId == null) return;
-
     try {
       final doc = await _firestore.collection('userCarts').doc(_userId).get();
       if (doc.exists && doc.data()?['cartItems'] != null) {
@@ -124,7 +137,6 @@ class CartProvider with ChangeNotifier {
 
   Future<void> _saveCart() async {
     if (_userId == null) return;
-
     try {
       final List<Map<String, dynamic>> cartData = _items
           .map((item) => item.toJson())
@@ -142,16 +154,18 @@ class CartProvider with ChangeNotifier {
     if (!_isReady || _userId == null || _items.isEmpty) {
       throw Exception('Cart is empty or user not logged in.');
     }
-
     try {
       final List<Map<String, dynamic>> cartData = _items
           .map((item) => item.toJson())
           .toList();
 
+      // Save subtotal, VAT, and total price
       await _firestore.collection('orders').add({
         'userId': _userId,
         'items': cartData,
-        'totalPrice': totalPrice,
+        'subtotal': subtotal,
+        'vat': vat,
+        'totalPrice': totalPriceWithVat,
         'itemCount': itemCount,
         'status': 'Pending',
         'createdAt': FieldValue.serverTimestamp(),

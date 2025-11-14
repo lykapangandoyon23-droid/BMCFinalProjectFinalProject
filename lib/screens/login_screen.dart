@@ -38,10 +38,9 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
-      
+
       // 4. If login is successful, the AuthWrapper's stream
       //    will auto-navigate to HomeScreen. We don't need to do it here.
-
     } on FirebaseAuthException catch (e) {
       // 5. This 'catch' block handles Firebase-specific errors
       String message = 'An error occurred';
@@ -50,13 +49,10 @@ class _LoginScreenState extends State<LoginScreen> {
       } else if (e.code == 'wrong-password') {
         message = 'Wrong password provided.';
       }
-      
+
       // 6. Show the error message in a SnackBar
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text(message), backgroundColor: Colors.red),
       );
     } catch (e) {
       // 7. Catch any other general errors
@@ -64,7 +60,8 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     // 8. ALWAYS set loading to false at the end
-    if (mounted) { // Check if the widget is still on screen
+    if (mounted) {
+      // Check if the widget is still on screen
       setState(() {
         _isLoading = false;
       });
@@ -83,10 +80,9 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _passwordController.text.trim(),
       );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Login Successful!')),
-      );
-
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Login Successful!')));
     } on FirebaseAuthException catch (e) {
       String message = 'An error occurred. Please try again.';
       if (e.code == 'user-not-found') {
@@ -95,9 +91,9 @@ class _LoginScreenState extends State<LoginScreen> {
         message = 'Wrong password provided.';
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message)),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(message)));
     } finally {
       setState(() => _isLoading = false);
     }
@@ -172,13 +168,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
 
                   // 1. Call our new _login function
-                  onPressed: _login, 
+                  onPressed: _login,
 
                   // 2. Show a spinner OR text based on _isLoading
-                  child: _isLoading 
+                  child: _isLoading
                       ? const CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                        ) 
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            Colors.white,
+                          ),
+                        )
                       : const Text('Login'),
                 ),
 

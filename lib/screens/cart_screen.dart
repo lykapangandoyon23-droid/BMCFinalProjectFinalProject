@@ -10,6 +10,12 @@ class CartScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final cart = Provider.of<CartProvider>(context);
 
+    // ---------------- FIX ADDED HERE ----------------
+    if (!cart.isReady) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    // ------------------------------------------------
+
     return Scaffold(
       appBar: AppBar(title: const Text('Your Cart')),
       body: Column(
@@ -44,7 +50,7 @@ class CartScreen extends StatelessWidget {
                   ),
           ),
 
-          // Price breakdown card (Subtotal, VAT, Total)
+          // Price breakdown UI
           Card(
             margin: const EdgeInsets.all(16),
             child: Padding(
@@ -72,7 +78,7 @@ class CartScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const Divider(height: 20, thickness: 1),
+                  const Divider(height: 20),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [

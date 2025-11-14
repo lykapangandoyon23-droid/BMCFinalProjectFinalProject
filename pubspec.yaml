@@ -36,10 +36,10 @@ flutter:
 # Splash screen configuration
 flutter_native_splash:
   color: "#FFFFFF"
-  image: assets/images/splash_logo.png
+  image: assets/images/splashlogo.png
 
   android_12:
     color: "#FFFFFF"
-    image: assets/images/splash_logo.png
+    image: assets/images/splashlogo.png
 
   web: true

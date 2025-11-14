@@ -47,33 +47,26 @@ class CartProvider with ChangeNotifier {
   // ------------------ GETTERS ------------------
   int get itemCount => _items.fold(0, (sum, item) => sum + item.quantity);
 
-  // Subtotal (before VAT)
   double get subtotal =>
       _items.fold(0.0, (sum, item) => sum + (item.price * item.quantity));
 
-  // VAT (12% of subtotal)
   double get vat => subtotal * 0.12;
 
-  // Total Price (subtotal + VAT)
   double get totalPriceWithVat => subtotal + vat;
 
-  // ------------------ Constructor ------------------
+  // ------------------ Constructor (AUTH LISTENER ADDED) ------------------
   CartProvider() {
-    debugPrint('CartProvider created.');
-  }
+    debugPrint('CartProvider created with auto auth listener.');
 
-  // ------------------ Initialize Auth Listener ------------------
-  void initializeAuthListener() {
-    debugPrint('CartProvider auth listener initialized.');
     _authSubscription = _auth.authStateChanges().listen((User? user) async {
       if (user == null) {
-        debugPrint('User logged out, clearing cart.');
+        debugPrint('User logged out -> clearing cart');
         _userId = null;
         _items = [];
         _isReady = true;
         notifyListeners();
       } else {
-        debugPrint('User logged in: ${user.uid}. Fetching cart...');
+        debugPrint('User logged in: ${user.uid} -> fetching cart...');
         _userId = user.uid;
         await _fetchCart();
         _isReady = true;
@@ -159,7 +152,6 @@ class CartProvider with ChangeNotifier {
           .map((item) => item.toJson())
           .toList();
 
-      // Save subtotal, VAT, and total price
       await _firestore.collection('orders').add({
         'userId': _userId,
         'items': cartData,
